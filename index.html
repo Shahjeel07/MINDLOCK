@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MINDLOCK: The Final Experiment</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== Background layers (visual atmosphere) ===== -->
+  <canvas id="particles"></canvas>
+  <div class="scanlines"></div>
+  <div class="vignette"></div>
+
+  <!-- ===== SCREEN: CINEMATIC INTRO ===== -->
+  <section id="screen-intro" class="screen active">
+    <h1 class="logo glitch" data-text="MINDLOCK">MINDLOCK</h1>
+    <p class="logo-sub">THE FINAL EXPERIMENT</p>
+    <div class="loader"><div class="loader-bar" id="loaderBar"></div></div>
+    <p class="loader-text" id="loaderText">INITIALIZING FACILITY...</p>
+    <button class="btn btn-primary hidden" id="btnEnter">CLICK TO ENTER</button>
+  </section>
+
+  <!-- ===== SCREEN: MAIN MENU ===== -->
+  <section id="screen-menu" class="screen">
+    <h1 class="logo glitch" data-text="MINDLOCK">MINDLOCK</h1>
+    <p class="logo-sub">THE FINAL EXPERIMENT</p>
+    <p class="tagline">Every decision changes your reality.</p>
+    <nav class="menu">
+      <button class="btn btn-primary" id="btnPlay">PLAY</button>
+      <button class="btn" id="btnContinue">CONTINUE</button>
+      <button class="btn" id="btnLevels">LEVELS</button>
+      <button class="btn" id="btnAchievements">PROFILE</button>
+      <button class="btn" id="btnSettings">SETTINGS</button>
+      <button class="btn" data-goto="screen-how">HOW TO PLAY</button>
+      <button class="btn" data-goto="screen-credits">CREDITS</button>
+    </nav>
+  </section>
+
+  <!-- ===== SCREEN: STORY INTRODUCTION (used before every level) ===== -->
+  <section id="screen-story" class="screen">
+    <div class="glass story-card">
+      <p class="story-level" id="storyLevel"></p>
+      <p id="storyText" class="story-text"></p>
+      <button class="btn btn-primary hidden" id="btnWake">ENTER THE ROOM</button>
+      <p class="note-small">Click the text to skip the typing.</p>
+    </div>
+  </section>
+
+  <!-- ===== SCREEN: LEVEL SELECT ===== -->
+  <section id="screen-levels" class="screen">
+    <h2 class="screen-title">SELECT LEVEL</h2>
+    <ul id="levelList" class="level-list"></ul>
+    <button class="btn" data-goto="screen-menu">BACK</button>
+  </section>
+
+  <!-- ===== SCREEN: PROFILE + ACHIEVEMENTS ===== -->
+  <section id="screen-profile" class="screen">
+    <h2 class="screen-title">SUBJECT 17 · PROFILE</h2>
+    <div class="glass panel-card">
+      <p id="profileRank" class="res-rank"></p>
+      <div id="profileBars" class="res-bars"></div>
+    </div>
+    <div class="glass panel-card">
+      <h3 class="mini-title">ACHIEVEMENTS</h3>
+      <ul id="achList" class="ach-list"></ul>
+    </div>
+    <button class="btn" data-goto="screen-menu">BACK</button>
+  </section>
+
+  <!-- ===== SCREEN: SETTINGS ===== -->
+  <section id="screen-settings" class="screen">
+    <h2 class="screen-title">SETTINGS</h2>
+    <div class="glass panel-card">
+      <div class="setting-row">
+        <span>Sound</span>
+        <button class="btn btn-small" id="btnSoundToggle">ON</button>
+      </div>
+      <div class="setting-row">
+        <span>Music volume</span>
+        <input type="range" id="musicSlider" min="0" max="100" value="50" />
+      </div>
+      <div class="setting-row">
+        <span>Effects volume</span>
+        <input type="range" id="sfxSlider" min="0" max="100" value="70" />
+      </div>
+      <div class="setting-row">
+        <span>Progress</span>
+        <button class="btn btn-small btn-danger" id="btnReset">RESET</button>
+      </div>
+    </div>
+    <button class="btn" data-goto="screen-menu">BACK</button>
+  </section>
+
+  <!-- ===== SCREEN: HOW TO PLAY ===== -->
+  <section id="screen-how" class="screen">
+    <h2 class="screen-title">HOW TO PLAY</h2>
+    <div class="glass panel-card text-left">
+      <p><b>Goal:</b> escape ten rooms by solving each room's puzzle.</p>
+      <p><b>Click or tap</b> glowing objects to inspect them. Clues go into your <span class="gold">Clue Journal</span>.</p>
+      <p><b>Stability:</b> from Level 2 on, every wrong answer costs one stability point. At zero, the room resets you.</p>
+      <p><b>Hints</b> are limited. If you lean on them, The Architect gives you fewer.</p>
+      <p><b>Reset:</b> the RESET button rebuilds the current puzzle stage without penalty.</p>
+      <p><b>Keyboard:</b> Tab and Enter to select, <b>1 to 4</b> for memory symbols, <b>arrow keys or WASD</b> in the maze (Space waits), <b>Esc</b> to pause or close windows.</p>
+      <p>Your choices are remembered. Everything you do is being watched.</p>
+    </div>
+    <button class="btn" data-goto="screen-menu">BACK</button>
+  </section>
+
+  <!-- ===== SCREEN: CREDITS ===== -->
+  <section id="screen-credits" class="screen">
+    <h2 class="screen-title">CREDITS</h2>
+    <div class="glass panel-card">
+      <p>MINDLOCK: The Final Experiment</p>
+      <p>Game design, code and story: <span class="gold">JEEL's DEVELOPMENT</span></p>
+      <p>Built with HTML5, CSS3, JavaScript and the Web Audio API.</p>
+      <p>All visuals and sounds are original and generated by code.</p>
+      <p class="note-small">Thank you for playing.</p>
+    </div>
+    <button class="btn" data-goto="screen-menu">BACK</button>
+  </section>
+
+  <!-- ===== SCREEN: LEVEL 1 ROOM (hotspot room) ===== -->
+  <section id="screen-game" class="screen game-screen">
+
+    <header class="hud glass">
+      <span class="hud-level">LEVEL 1 · THE AWAKENING</span>
+      <span class="hud-stats">
+        <span class="hud-time">00:00</span>
+        <span class="hud-clues">CLUES 0/5</span>
+        <span class="hud-hints">HINTS 3</span>
+      </span>
+      <span class="hud-buttons">
+        <button class="btn btn-small btn-hint">HINT</button>
+        <button class="btn btn-small btn-pause">PAUSE</button>
+      </span>
+    </header>
+
+    <p class="objective">OBJECTIVE: Find the 4-digit code and open the door.</p>
+
+    <div class="game-main">
+
+      <div class="room-wrap">
+        <div id="room" class="room">
+          <div class="room-wall"></div>
+          <div class="room-floor"></div>
+
+          <!-- Ceiling lights (3 of the 5 flicker: this is a clue!) -->
+          <button class="hotspot hs-lights" data-obj="lights" aria-label="Ceiling lights">
+            <span class="lamp flicker f1"></span>
+            <span class="lamp"></span>
+            <span class="lamp flicker f2"></span>
+            <span class="lamp"></span>
+            <span class="lamp flicker f3"></span>
+          </button>
+
+          <!-- Calendar (the cells are created by script.js) -->
+          <button class="hotspot hs-calendar" data-obj="calendar" aria-label="Wall calendar">
+            <span class="cal-title">CALENDAR</span>
+            <span class="cal-grid" id="calGrid"></span>
+          </button>
+
+          <!-- Decoy poster -->
+          <button class="hotspot hs-poster" data-obj="poster" aria-label="Poster">
+            <span>COMPLIANCE<br>IS<br>FREEDOM</span>
+          </button>
+
+          <!-- Plaque above the door -->
+          <button class="hotspot hs-plaque" data-obj="plaque" aria-label="Plaque above the door">CELL</button>
+
+          <!-- The door -->
+          <button class="hotspot hs-door" id="hs-door" data-obj="door" aria-label="Steel door">
+            <span class="door-half door-l"></span>
+            <span class="door-half door-r"></span>
+          </button>
+
+          <!-- Keypad -->
+          <button class="hotspot hs-keypad" data-obj="keypad" aria-label="Door keypad">
+            <span class="kp-screen"></span>
+            <span class="kp-dots"></span>
+          </button>
+
+          <!-- Terminal -->
+          <button class="hotspot hs-terminal" data-obj="terminal" aria-label="Computer terminal">
+            <span class="term-screen">&gt;_ SUBJECT 17</span>
+            <span class="term-base"></span>
+          </button>
+
+          <!-- Bed -->
+          <button class="hotspot hs-bed" data-obj="bed" aria-label="Metal bed">
+            <span class="pillow"></span>
+          </button>
+
+          <!-- Hidden bonus: a loose floor tile -->
+          <button class="hotspot hs-tile" data-obj="tile" aria-label="Floor tile"></button>
+        </div>
+      </div>
+
+      <aside class="journal glass">
+        <h3>CLUE JOURNAL</h3>
+        <ul class="journal-list"></ul>
+      </aside>
+    </div>
+
+    <div class="architect glass">
+      <div class="arch-eye"></div>
+      <div>
+        <span class="arch-name">THE ARCHITECT</span>
+        <p class="arch-text"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SCREEN: STAGE (used by Levels 2 to 10) ===== -->
+  <section id="screen-stage" class="screen game-screen">
+
+    <header class="hud glass">
+      <span class="hud-level"></span>
+      <span class="hud-stats">
+        <span class="hud-time">00:00</span>
+        <span class="hud-clues">CLUES 0</span>
+        <span class="hud-hints">HINTS 3</span>
+        <span class="hud-stab"></span>
+      </span>
+      <span class="hud-buttons">
+        <button class="btn btn-small btn-reset-stage">RESET</button>
+        <button class="btn btn-small btn-hint">HINT</button>
+        <button class="btn btn-small btn-pause">PAUSE</button>
+      </span>
+    </header>
+
+    <p class="objective"></p>
+
+    <div class="game-main">
+      <div class="stage-wrap glass">
+        <div id="stage" class="stage"></div>
+      </div>
+
+      <aside class="journal glass">
+        <h3>CLUE JOURNAL</h3>
+        <ul class="journal-list"></ul>
+        <button class="btn btn-small btn-archive" id="btnArchive">ARCHIVE</button>
+      </aside>
+    </div>
+
+    <div class="architect glass">
+      <div class="arch-eye"></div>
+      <div>
+        <span class="arch-name">THE ARCHITECT</span>
+        <p class="arch-text"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SCREEN: LEVEL COMPLETE ===== -->
+  <section id="screen-complete" class="screen">
+    <h2 class="screen-title gold" id="resTitle">ESCAPED</h2>
+    <div class="glass panel-card complete-card">
+      <p id="resRank" class="res-rank"></p>
+      <div id="resStats" class="res-stats"></div>
+      <div id="resBars" class="res-bars"></div>
+      <div id="resAch" class="res-ach"></div>
+      <p id="resArchitect" class="res-architect"></p>
+    </div>
+    <div class="row-buttons">
+      <button class="btn btn-primary" id="btnNext">NEXT LEVEL</button>
+      <button class="btn" id="btnToLevels">LEVELS</button>
+      <button class="btn" id="btnToMenu">MAIN MENU</button>
+    </div>
+  </section>
+
+  <!-- ===== SCREEN: GAME OVER ===== -->
+  <section id="screen-gameover" class="screen gameover">
+    <h2 class="screen-title red glitch" data-text="STABILITY LOST">STABILITY LOST</h2>
+    <div class="glass panel-card">
+      <p id="goText" class="res-architect"></p>
+      <p class="note-small">Nothing is lost except time. The room will be rebuilt.</p>
+    </div>
+    <div class="row-buttons">
+      <button class="btn btn-primary" id="btnRetry">TRY AGAIN</button>
+      <button class="btn" id="btnGoMenu">MAIN MENU</button>
+    </div>
+  </section>
+
+  <!-- ===== SCREEN: FINAL ENDING ===== -->
+  <section id="screen-ending" class="screen ending">
+    <h2 class="screen-title gold victory-title" id="endTitle"></h2>
+    <div class="glass panel-card complete-card">
+      <div id="endBody" class="end-body"></div>
+      <div id="endStats" class="res-stats"></div>
+      <div id="endBars" class="res-bars"></div>
+      <div id="endAch" class="res-ach"></div>
+    </div>
+    <div class="row-buttons">
+      <button class="btn btn-primary" id="btnEndCredits">CREDITS</button>
+      <button class="btn" id="btnEndMenu">MAIN MENU</button>
+    </div>
+  </section>
+
+  <!-- ===== POPUP: INSPECT / ARCHIVE PANEL ===== -->
+  <div id="panelModal" class="overlay">
+    <div class="glass modal-card">
+      <h3 id="panelTitle"></h3>
+      <div id="panelBody"></div>
+      <button class="btn btn-small" id="panelClose">CLOSE</button>
+    </div>
+  </div>
+
+  <!-- ===== POPUP: KEYPAD (Level 1) ===== -->
+  <div id="keypadModal" class="overlay">
+    <div class="glass modal-card keypad-card">
+      <h3>DOOR LOCK</h3>
+      <div id="keyDisplay" class="key-display">_ _ _ _</div>
+      <div id="keyPad" class="key-pad"></div>
+      <p id="keyMsg" class="key-msg"></p>
+      <button class="btn btn-small" id="keyClose">CLOSE</button>
+    </div>
+  </div>
+
+  <!-- ===== POPUP: PAUSE ===== -->
+  <div id="pauseModal" class="overlay">
+    <div class="glass modal-card">
+      <h3>PAUSED</h3>
+      <div class="pause-buttons">
+        <button class="btn btn-primary" id="btnResume">RESUME</button>
+        <button class="btn" id="btnRestart">RESTART ROOM</button>
+        <button class="btn" id="btnQuit">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Door transition effect, toasts ===== -->
+  <div id="doorFx" class="door-fx" aria-hidden="true">
+    <div class="fx-half fx-l"></div>
+    <div class="fx-half fx-r"></div>
+    <div class="fx-label">ACCESS GRANTED</div>
+  </div>
+  <div id="toastBox" class="toast-box"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
